@@ -10,13 +10,15 @@ import {
   resendVerificationCode,
   contactUs,
 } from "../controllers/auth.controller.js";
-
-import { verifyToken } from "../middleware/verifyToken.js";
-import { registerSosDetails } from "../controllers/registerSosDetails.js";
+import {
+  registerSosDetails,
+  updateSosDetails,
+  getSosDetails,
+} from "../controllers/registerSosDetails.js";
+import { getAllSosDetails } from "../controllers/allSosDetails.Controller.js"; // Verify exact casing on disk
 import { upload, uploadImage } from "../controllers/cloudinary.js";
-import { getAllSosDetails } from "../controllers/allSosDetails.Controller.js";
-import { updateSosDetails } from "../controllers/registerSosDetails.js"; // Import the update function
-import { getSosDetails } from "../controllers/registerSosDetails.js"; // Import the getSosDetails function
+import { verifyToken } from "../middleware/verifyToken.js";
+
 const router = express.Router();
 
 // Auth routes
@@ -30,13 +32,25 @@ router.post("/forgot-password", forgotPassword);
 router.post("/reset-password/:token", resetPassword);
 router.post("/contact-us", contactUs);
 
-// Student registration
-router.post("/SosDetailssubmit", registerSosDetails);
-router.get("/getSosDetails", getSosDetails);
-router.put('/update-sos-details', updateSosDetails);
-// Image upload
-router.post("/upload", upload.single("image"), uploadImage);
+// SOS details routes (protected)
+router.post("/SosDetailssubmit", verifyToken, registerSosDetails);
+router.get("/getSosDetails", verifyToken, getSosDetails);
+router.put("/update-sos-details", verifyToken, updateSosDetails);
+router.get("/allSosDetails", verifyToken, getAllSosDetails);
 
-router.get("/allSosDetails", getAllSosDetails);
+// Image upload (protected + clean JSON error handling)
+router.post(
+  "/upload",
+  verifyToken,
+  (req, res, next) => {
+    upload.single("image")(req, res, (err) => {
+      if (err) {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+      next();
+    });
+  },
+  uploadImage
+);
 
 export default router;
