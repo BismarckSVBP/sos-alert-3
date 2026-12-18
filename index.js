@@ -36,7 +36,7 @@ app.use((req, res, next) => {
 // ✅ Now register routes
 app.use("/api/auth", authRoutes);
 
-app.use("/api/email/", sharingEmail);
+app.use("/api/email", sharingEmail);
 // ✅ Serve frontend if in production
 app.get("/", (req, res) => {
   res.status(200).json({ success: true, message: "SOS-Alert API is running" });
